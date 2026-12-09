@@ -1,0 +1,35 @@
+# Gradle
+.gradle/
+build/
+
+# Java
+*.class
+*.log
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# VS Code
+.vscode/
+
+# Eclipse
+.classpath
+.project
+.settings/
+bin/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+.env.local
+
+# Archives
+*.zip
+
+# Gradle Wrapper
+!gradle/wrapper/gradle-wrapper.jar

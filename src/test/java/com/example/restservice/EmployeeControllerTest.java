@@ -1,0 +1,114 @@
+package com.example.restservice;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+public class EmployeeControllerTest {
+
+    private MockMvc mockMvc;
+
+    @BeforeEach
+    void setup() {
+
+        EmployeeManager employeeManager = new EmployeeManager();
+
+        EmployeeController employeeController =
+            new EmployeeController(employeeManager);
+
+        mockMvc = MockMvcBuilders
+            .standaloneSetup(employeeController)
+            .build();
+    }
+
+    @Test
+    void testGetAllEmployees() throws Exception {
+
+        mockMvc.perform(get("/employees"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.Employees.length()").value(4))
+            .andExpect(jsonPath("$.Employees[0].employee_id").value("E001"));
+    }
+
+    @Test
+    void testAddEmployee() throws Exception {
+
+        // Arrange
+        String employeeJson = """
+            {
+                "employee_id": "E005",
+                "first_name": "David",
+                "last_name": "Wong",
+                "email": "david@example.com",
+                "title": "Software Architect"
+            }
+            """;
+
+        // Act and Assert
+        mockMvc.perform(post("/employees")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.employee_id").value("E005"))
+            .andExpect(jsonPath("$.first_name").value("David"))
+            .andExpect(jsonPath("$.last_name").value("Wong"))
+            .andExpect(jsonPath("$.email").value("david@example.com"))
+            .andExpect(jsonPath("$.title").value("Software Architect"));
+    }
+
+    @Test
+    void testGetEmployeesAfterAddingEmployee() throws Exception {
+
+        // Arrange
+        String employeeJson = """
+            {
+                "employee_id": "E005",
+                "first_name": "David",
+                "last_name": "Wong",
+                "email": "david@example.com",
+                "title": "Software Architect"
+            }
+            """;
+
+        // Act - Add employee
+        mockMvc.perform(post("/employees")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isCreated());
+
+        // Assert - Retrieve updated employee list
+        mockMvc.perform(get("/employees"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.Employees.length()").value(5))
+            .andExpect(jsonPath("$.Employees[4].employee_id").value("E005"))
+            .andExpect(jsonPath("$.Employees[4].first_name").value("David"))
+            .andExpect(jsonPath("$.Employees[4].last_name").value("Wong"));
+    }
+
+    @Test
+    void testInvalidJsonRequest() throws Exception {
+
+        // Arrange - Malformed JSON
+        String invalidJson = """
+            {
+                "employee_id": "E005",
+                "first_name": "David",
+            """;
+
+        // Act and Assert
+        mockMvc.perform(post("/employees")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(invalidJson))
+            .andExpect(status().isBadRequest());
+
+        // Verify employee list remains unchanged
+        mockMvc.perform(get("/employees"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.Employees.length()").value(4));
+    }
+}
