@@ -1,21 +1,31 @@
 # Employee Management REST API
 
-A RESTful web service developed using Java and Spring Boot to manage
-employee records. The application supports retrieving and adding employees
-through HTTP endpoints, with automated testing using JUnit and MockMvc.
+A RESTful backend application built with Java and Spring Boot
+that supports complete CRUD operations for employee management
+through HTTP endpoints.
 
-Developed as part of the Hewlett Packard Enterprise (HPE)
-Software Engineering Job Simulation on Forage.
+The application demonstrates object-oriented programming,
+dependency injection, RESTful API design, request validation,
+data integrity and automated testing using JUnit and MockMvc.
+
+Initially developed as part of the Hewlett Packard Enterprise
+(HPE) Software Engineering Job Simulation on Forage, this project
+has been independently enhanced with additional functionality,
+business rules and automated tests.
 
 ## Features
 
-- Retrieve all employee records
-- Add new employees using JSON requests
+- Complete CRUD operations for employee management
+- Retrieve individual employees by ID
+- Duplicate employee ID prevention
+- Update request validation
+- HTTP status code handling
 - JSON serialization and deserialization
 - Constructor-based dependency injection
 - In-memory employee storage
 - Automated unit and controller testing
-- Malformed JSON request handling
+- Positive and negative testing
+- PUT and DELETE idempotency testing
 
 ## Technology Stack
 
@@ -53,12 +63,38 @@ The application separates responsibilities across three main components.
 - Manager – Manages employee records and business operations.
 - Model – Represents employee data and collections.
 
+```mermaid
+flowchart TD
+    A[Client Application] -->|HTTP Request| B[EmployeeController]
+    B -->|Business Operations| C[EmployeeManager]
+    C --> D[Employees Collection]
+    D --> E[Employee Objects]
+    C -->|Result| B
+    B -->|HTTP Response| A
+```
+
 ## API Endpoints
 
-| Method | Endpoint | Description | Status |
-|---|---|---|---|
-| GET | /employees | Retrieve all employees | 200 OK |
-| POST | /employees | Add a new employee | 201 Created |
+| Method | Endpoint | Description | Success | Error |
+|---|---|---|---|---|
+| GET | /employees | Retrieve all employees | 200 | — |
+| GET | /employees/{id} | Retrieve employee by ID | 200 | 404 |
+| POST | /employees | Create employee | 201 | 400, 409 |
+| PUT | /employees/{id} | Update employee | 200 | 400, 404 |
+| DELETE | /employees/{id} | Delete employee | 204 | 404 |
+
+## API Usage Examples
+
+## HTTP Status Codes
+
+| Status Code | Description |
+|---|---|
+| 200 OK | Successful retrieval or update |
+| 201 Created | Employee successfully created |
+| 204 No Content | Employee successfully deleted |
+| 400 Bad Request | Invalid request or malformed JSON |
+| 404 Not Found | Employee does not exist |
+| 409 Conflict | Employee ID already exists |
 
 ### GET /employees
 
@@ -68,16 +104,42 @@ curl http://localhost:8080/employees
 
 ### POST /employees
 
-Example request body:
-
-```json
-{
+```bash
+curl -i -X POST http://localhost:8080/employees \
+-H "Content-Type: application/json" \
+-d '{
     "employee_id": "E005",
     "first_name": "David",
     "last_name": "Wong",
     "email": "david@example.com",
     "title": "Software Architect"
-}
+}'
+```
+
+### GET /employees/{id}
+
+```bash
+curl -i http://localhost:8080/employees/E001
+```
+
+### PUT /employees/{id}
+
+```bash
+curl -i -X PUT http://localhost:8080/employees/E001 \
+-H "Content-Type: application/json" \
+-d '{
+    "employee_id": "E001",
+    "first_name": "Yoga",
+    "last_name": "Sri",
+    "email": "yoga@example.com",
+    "title": "Senior Software Engineer"
+}'
+```
+
+### DELETE /employees/{id}
+
+```bash
+curl -i -X DELETE http://localhost:8080/employees/E001
 ```
 
 ## Getting Started
@@ -110,30 +172,36 @@ The application runs on http://localhost:8080.
 
 ## Testing
 
-Run the automated tests using:
+Automated tests are implemented using JUnit and MockMvc
+to verify business logic and REST API behaviour.
+
+### Run Tests
 
 ```bash
-./gradlew test
+./gradlew clean test
 ```
 
 ### Test Results
 
 | Test Suite | Passed | Failed |
 |---|---:|---:|
-| EmployeeManagerTest | 2 | 0 |
-| EmployeeControllerTest | 4 | 0 |
+| EmployeeManagerTest | 13 | 0 |
+| EmployeeControllerTest | 16 | 0 |
 | RestServiceApplicationTests | 1 | 0 |
-| Total | 7 | 0 |
+| Total | 30 | 0 |
 
-### Test Scenarios
+### Test Coverage Areas
 
-- Retrieve the initial employee collection
-- Add a new employee
-- Verify HTTP GET responses
-- Verify HTTP POST responses
-- Verify employee retrieval after insertion
-- Handle malformed JSON requests
-- Verify application context initialization
+- Employee creation and retrieval
+- Employee lookup by ID
+- Employee updates and deletion
+- Duplicate employee ID prevention
+- Request validation
+- HTTP response status verification
+- Data integrity
+- Idempotency
+- Malformed JSON handling
+- Application context initialization
 
 ## Current Limitations
 
@@ -142,12 +210,16 @@ the application restarts.
 
 ## Future Enhancements
 
-- Implement PUT and DELETE endpoints
-- Integrate a relational database
-- Implement input validation
-- Add global exception handling
-- Introduce Swagger API documentation
-- Implement CI/CD using GitHub Actions
+- Refactor into a layered architecture
+- Introduce Data Transfer Objects (DTOs)
+- Integrate PostgreSQL using Spring Data JPA
+- Implement Jakarta Bean Validation
+- Introduce global exception handling
+- Add Swagger and OpenAPI documentation
+- Implement pagination, filtering and sorting
+- Introduce authentication and authorization
+- Automate CI/CD using GitHub Actions
+- Containerize the application using Docker
 
 ## Acknowledgements
 
