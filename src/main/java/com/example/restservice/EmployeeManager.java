@@ -1,5 +1,6 @@
 package com.example.restservice;
 
+import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -36,5 +37,13 @@ public class EmployeeManager {
 
     public void addEmployee(Employee employee) {
         employees.getEmployees().add(employee);
+    }
+
+    public Optional<Employee> getEmployeeById(String id) {
+        return employees.getEmployees()
+                .stream()
+                .filter(employee ->
+                    id.equals(employee.getEmployee_id()))
+                .findFirst();
     }
 }

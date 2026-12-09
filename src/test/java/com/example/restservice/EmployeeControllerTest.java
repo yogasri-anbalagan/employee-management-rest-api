@@ -111,4 +111,21 @@ public class EmployeeControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.Employees.length()").value(4));
     }
+
+    @Test
+    void testGetEmployeeByIdFound() throws Exception {
+
+        mockMvc.perform(get("/employees/E001"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.employee_id").value("E001"))
+            .andExpect(jsonPath("$.first_name").value("Yoga"))
+            .andExpect(jsonPath("$.last_name").value("Sri"));
+    }
+
+    @Test
+    void testGetEmployeeByIdNotFound() throws Exception {
+
+        mockMvc.perform(get("/employees/E999"))
+            .andExpect(status().isNotFound());
+    }
 }
