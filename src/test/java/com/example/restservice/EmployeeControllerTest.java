@@ -259,5 +259,63 @@ public class EmployeeControllerTest {
             .andExpect(status().isNotFound());
     }
 
-    
+    @Test
+    void testDuplicateEmployeeReturnsConflict() throws Exception {
+
+        String employeeJson = """
+            {
+                "employee_id": "E001",
+                "first_name": "David",
+                "last_name": "Wong",
+                "email": "david@example.com",
+                "title": "Developer"
+            }
+            """;
+
+        mockMvc.perform(post("/employees")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isConflict());
+
+        mockMvc.perform(get("/employees"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.Employees.length()").value(4));
+    }
+
+    @Test
+    void testMissingEmployeeId() throws Exception {
+
+        String employeeJson = """
+            {
+                "first_name": "David",
+                "last_name": "Wong",
+                "email": "david@example.com",
+                "title": "Developer"
+            }
+            """;
+
+        mockMvc.perform(post("/employees")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testBlankEmployeeId() throws Exception {
+
+        String employeeJson = """
+            {
+                "employee_id": "   ",
+                "first_name": "David",
+                "last_name": "Wong",
+                "email": "david@example.com",
+                "title": "Developer"
+            }
+            """;
+
+        mockMvc.perform(post("/employees")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isBadRequest());
+    }
 }

@@ -175,4 +175,55 @@ public class EmployeeManagerTest {
         assertTrue(employeeManager.getEmployeeById("E004")
             .isPresent());
     }
+
+    @Test
+    void testDuplicateEmployeeId() {
+
+        Employee duplicateEmployee = new Employee(
+            "E001", "David", "Wong",
+            "david@example.com", "Developer"
+        );
+
+        boolean result = employeeManager.addEmployee(duplicateEmployee);
+
+        assertFalse(result);
+
+        assertEquals(4, employeeManager.getAllEmployees()
+            .getEmployees().size());
+    }
+
+    @Test
+    void testUniqueEmployeeId() {
+
+        Employee newEmployee = new Employee(
+            "E005", "David", "Wong",
+            "david@example.com", "Developer"
+        );
+
+        boolean result = employeeManager.addEmployee(newEmployee);
+
+        assertTrue(result);
+
+        assertEquals(5, employeeManager.getAllEmployees()
+            .getEmployees().size());
+    }
+
+    @Test
+    void testDuplicateDoesNotOverwriteEmployee() {
+
+        Employee duplicateEmployee = new Employee(
+            "E001", "David", "Wong",
+            "david@example.com", "Developer"
+        );
+
+        employeeManager.addEmployee(duplicateEmployee);
+
+        Employee originalEmployee = employeeManager
+            .getEmployeeById("E001")
+            .orElseThrow();
+
+        assertEquals("Yoga", originalEmployee.getFirst_name());
+        assertEquals("Sri", originalEmployee.getLast_name());
+        assertEquals("yoga@example.com", originalEmployee.getEmail());
+    }
 }

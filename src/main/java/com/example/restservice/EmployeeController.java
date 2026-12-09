@@ -28,10 +28,21 @@ public class EmployeeController {
     public ResponseEntity<Employee> addEmployee(
             @RequestBody Employee employee) {
 
-        employeeManager.addEmployee(employee);
+        if (employee.getEmployee_id() == null ||
+            employee.getEmployee_id().isBlank()) {
+
+            return ResponseEntity.badRequest().build();
+        }
+
+        boolean added = employeeManager.addEmployee(employee);
+
+        if (!added) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .build();
+        }
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                             .body(employee);
+                .body(employee);
     }
 
     @GetMapping("/employees/{id}")

@@ -35,8 +35,15 @@ public class EmployeeManager {
         return employees;
     }
 
-    public void addEmployee(Employee employee) {
+    public synchronized boolean addEmployee(Employee employee) {
+
+        if (getEmployeeById(employee.getEmployee_id()).isPresent()) {
+            return false;
+        }
+
         employees.getEmployees().add(employee);
+
+        return true;
     }
 
     public Optional<Employee> getEmployeeById(String id) {
