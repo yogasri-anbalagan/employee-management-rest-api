@@ -134,4 +134,45 @@ public class EmployeeManagerTest {
         assertEquals(4, employeeManager.getAllEmployees()
             .getEmployees().size());
     }
+
+    @Test
+    void testDeleteEmployeeSuccessfully() {
+
+        // Arrange
+        String id = "E001";
+
+        // Act
+        boolean result = employeeManager.deleteEmployee(id);
+
+        // Assert
+        assertTrue(result);
+        assertTrue(employeeManager.getEmployeeById(id).isEmpty());
+        assertEquals(3, employeeManager.getAllEmployees()
+            .getEmployees().size());
+    }
+
+    @Test
+    void testDeleteEmployeeNotFound() {
+
+        boolean result = employeeManager.deleteEmployee("E999");
+
+        assertFalse(result);
+        assertEquals(4, employeeManager.getAllEmployees()
+            .getEmployees().size());
+    }
+
+    @Test
+    void testDeletePreservesOtherEmployees() {
+
+        employeeManager.deleteEmployee("E001");
+
+        assertTrue(employeeManager.getEmployeeById("E002")
+            .isPresent());
+
+        assertTrue(employeeManager.getEmployeeById("E003")
+            .isPresent());
+
+        assertTrue(employeeManager.getEmployeeById("E004")
+            .isPresent());
+    }
 }

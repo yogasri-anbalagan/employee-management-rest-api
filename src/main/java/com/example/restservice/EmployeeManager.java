@@ -65,4 +65,10 @@ public class EmployeeManager {
 
         return Optional.of(employee);
     }
+
+    public boolean deleteEmployee(String id) {
+        return employees.getEmployees()
+                .removeIf(employee ->
+                    id.equals(employee.getEmployee_id()));
+    }
 }

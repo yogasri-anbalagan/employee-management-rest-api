@@ -212,4 +212,52 @@ public class EmployeeControllerTest {
                 .content(employeeJson))
             .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void testDeleteEmployeeSuccessfully() throws Exception {
+
+        mockMvc.perform(delete("/employees/E001"))
+            .andExpect(status().isNoContent())
+            .andExpect(content().string(""));
+
+        mockMvc.perform(get("/employees/E001"))
+            .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/employees"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.Employees.length()").value(3));
+    }
+
+    @Test
+    void testDeleteEmployeeNotFound() throws Exception {
+
+        mockMvc.perform(delete("/employees/E999"))
+            .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/employees"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.Employees.length()").value(4));
+    }
+
+    @Test
+    void testDeleteEmployeeIdempotency() throws Exception {
+
+        // First deletion
+        mockMvc.perform(delete("/employees/E001"))
+            .andExpect(status().isNoContent());
+
+        // Second deletion
+        mockMvc.perform(delete("/employees/E001"))
+            .andExpect(status().isNotFound());
+
+        // Verify final state
+        mockMvc.perform(get("/employees"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.Employees.length()").value(3));
+
+        mockMvc.perform(get("/employees/E001"))
+            .andExpect(status().isNotFound());
+    }
+
+    
 }
