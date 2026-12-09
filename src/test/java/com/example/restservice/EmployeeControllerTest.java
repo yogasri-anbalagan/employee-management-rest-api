@@ -128,4 +128,88 @@ public class EmployeeControllerTest {
         mockMvc.perform(get("/employees/E999"))
             .andExpect(status().isNotFound());
     }
+
+    @Test
+    void testUpdateEmployeeSuccessfully() throws Exception {
+
+        String employeeJson = """
+            {
+                "employee_id": "E001",
+                "first_name": "Yoga",
+                "last_name": "Sri",
+                "email": "yoga@example.com",
+                "title": "Senior Software Engineer"
+            }
+            """;
+
+        mockMvc.perform(put("/employees/E001")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.employee_id").value("E001"))
+            .andExpect(jsonPath("$.title")
+                .value("Senior Software Engineer"));
+
+        mockMvc.perform(get("/employees/E001"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.title")
+                .value("Senior Software Engineer"));
+    }
+
+    @Test
+    void testUpdateEmployeeNotFound() throws Exception {
+
+        String employeeJson = """
+            {
+                "employee_id": "E999",
+                "first_name": "David",
+                "last_name": "Wong",
+                "email": "david@example.com",
+                "title": "Developer"
+            }
+            """;
+
+        mockMvc.perform(put("/employees/E999")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void testUpdateEmployeeIdMismatch() throws Exception {
+
+        String employeeJson = """
+            {
+                "employee_id": "E002",
+                "first_name": "Yoga",
+                "last_name": "Sri",
+                "email": "yoga@example.com",
+                "title": "Developer"
+            }
+            """;
+
+        mockMvc.perform(put("/employees/E001")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testUpdateEmployeeWithEmptyName() throws Exception {
+
+        String employeeJson = """
+            {
+                "employee_id": "E001",
+                "first_name": "",
+                "last_name": "Sri",
+                "email": "yoga@example.com",
+                "title": "Developer"
+            }
+            """;
+
+        mockMvc.perform(put("/employees/E001")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isBadRequest());
+    }
 }

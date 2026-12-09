@@ -3,6 +3,7 @@ package com.example.restservice;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,6 +38,32 @@ public class EmployeeController {
             @PathVariable("id") String id) {
 
         return employeeManager.getEmployeeById(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/employees/{id}")
+    public ResponseEntity<Employee> updateEmployee(
+            @PathVariable("id") String id,
+            @RequestBody Employee updatedEmployee) {
+
+        if (!id.equals(updatedEmployee.getEmployee_id())) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        if (updatedEmployee.getFirst_name() == null ||
+            updatedEmployee.getFirst_name().isBlank() ||
+            updatedEmployee.getLast_name() == null ||
+            updatedEmployee.getLast_name().isBlank() ||
+            updatedEmployee.getEmail() == null ||
+            updatedEmployee.getEmail().isBlank() ||
+            updatedEmployee.getTitle() == null ||
+            updatedEmployee.getTitle().isBlank()) {
+
+            return ResponseEntity.badRequest().build();
+        }
+
+        return employeeManager.updateEmployee(id, updatedEmployee)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

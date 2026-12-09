@@ -46,4 +46,23 @@ public class EmployeeManager {
                     id.equals(employee.getEmployee_id()))
                 .findFirst();
     }
+
+    public Optional<Employee> updateEmployee(
+            String id, Employee updatedEmployee) {
+
+        Optional<Employee> existingEmployee = getEmployeeById(id);
+
+        if (existingEmployee.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Employee employee = existingEmployee.get();
+
+        employee.setFirst_name(updatedEmployee.getFirst_name());
+        employee.setLast_name(updatedEmployee.getLast_name());
+        employee.setEmail(updatedEmployee.getEmail());
+        employee.setTitle(updatedEmployee.getTitle());
+
+        return Optional.of(employee);
+    }
 }

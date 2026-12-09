@@ -72,4 +72,66 @@ public class EmployeeManagerTest {
         // Assert
         assertTrue(result.isEmpty());
     }
+
+    @Test
+    void testUpdateEmployeeSuccessfully() {
+
+        // Arrange
+        Employee updatedEmployee = new Employee(
+            "E001", "Yoga", "Sri",
+            "yoga@example.com", "Senior Software Engineer"
+        );
+
+        // Act
+        var result = employeeManager.updateEmployee(
+            "E001", updatedEmployee
+        );
+
+        // Assert
+        assertTrue(result.isPresent());
+        assertEquals("E001", result.get().getEmployee_id());
+        assertEquals("Senior Software Engineer",
+            result.get().getTitle());
+
+        assertEquals(4, employeeManager.getAllEmployees()
+            .getEmployees().size());
+    }
+
+    @Test
+    void testUpdateEmployeeNotFound() {
+
+        Employee updatedEmployee = new Employee(
+            "E999", "David", "Wong",
+            "david@example.com", "Developer"
+        );
+
+        var result = employeeManager.updateEmployee(
+            "E999", updatedEmployee
+        );
+
+        assertTrue(result.isEmpty());
+        assertEquals(4, employeeManager.getAllEmployees()
+            .getEmployees().size());
+    }
+
+    @Test
+    void testUpdateEmployeeIdempotency() {
+
+        Employee updatedEmployee = new Employee(
+            "E001", "Yoga", "Sri",
+            "yoga@example.com", "Senior Software Engineer"
+        );
+
+        employeeManager.updateEmployee("E001", updatedEmployee);
+        employeeManager.updateEmployee("E001", updatedEmployee);
+
+        Employee result = employeeManager
+            .getEmployeeById("E001")
+            .orElseThrow();
+
+        assertEquals("Senior Software Engineer", result.getTitle());
+
+        assertEquals(4, employeeManager.getAllEmployees()
+            .getEmployees().size());
+    }
 }
