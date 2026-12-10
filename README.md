@@ -81,6 +81,18 @@ export POSTGRES_PASSWORD="$(docker exec employee-api-postgres printenv POSTGRES_
 | `PUT` | `/employees/{id}` | Update an existing employee | `200 OK` | `400 Bad Request`, `404 Not Found` |
 | `DELETE` | `/employees/{id}` | Delete an employee | `204 No Content` | `404 Not Found` |
 
+### Interactive API documentation
+
+With the application running, open `/swagger-ui/index.html` on the same host
+and port as the API. In GitHub Codespaces, open the forwarded application
+port in your browser and append that path.
+
+Expand an operation and select **Try it out** to send a request. Swagger UI
+shows the request URL, response status, and response body. POST, PUT, and
+DELETE requests modify records in the active storage profile.
+
+The OpenAPI JSON document is available at `/v3/api-docs`.
+
 ### Example workflow
 
 With the API running, use a second terminal to try the five endpoints. The example uses a separate employee ID so you can run it without editing the sample records.
@@ -188,7 +200,6 @@ GitHub Actions runs `./gradlew clean build` with Java 25 for pull requests targe
 
 ## Future Enhancements
 
-- Document the API with OpenAPI and Swagger UI.
 - Add pagination, filtering, and sorting to the employee list.
 - Add authentication and authorization for employee operations.
 - Package the Spring Boot application as a Docker image.

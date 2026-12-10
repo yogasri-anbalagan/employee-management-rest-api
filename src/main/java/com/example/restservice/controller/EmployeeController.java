@@ -1,5 +1,10 @@
 package com.example.restservice.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -29,6 +34,20 @@ public class EmployeeController {
         this.employeeService = employeeService;
     }
 
+    @Operation(
+        summary = "List all employees",
+        responses = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Employee list retrieved",
+                content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = EmployeesResponse.class)
+                )
+            )
+        }
+    )
+
     @GetMapping
     public ResponseEntity<EmployeesResponse> getAllEmployees() {
 
@@ -36,6 +55,26 @@ public class EmployeeController {
             employeeService.getAllEmployees()
         );
     }
+
+    @Operation(
+        summary = "Find an employee by ID",
+        description = "Employee IDs are trimmed and converted to uppercase before lookup.",
+        responses = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Employee found",
+                content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = EmployeeResponse.class)
+                )
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "No employee found with this ID",
+                content = @Content
+            )
+        }
+    )
 
     @GetMapping("/{id}")
     public ResponseEntity<EmployeeResponse> getEmployeeById(
@@ -45,6 +84,31 @@ public class EmployeeController {
             employeeService.getEmployeeById(id)
         );
     }
+
+    @Operation(
+        summary = "Create an employee",
+        description = "All five fields are required. Employee IDs are trimmed and "
+            + "converted to uppercase before the uniqueness check.",
+        responses = {
+            @ApiResponse(
+                responseCode = "201",
+                description = "Employee created",
+                content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = EmployeeResponse.class)
+                )
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Invalid employee data or malformed JSON"
+            ),
+            @ApiResponse(
+                responseCode = "409",
+                description = "An employee with this ID already exists",
+                content = @Content
+            )
+        }
+    )
 
     @PostMapping
     public ResponseEntity<EmployeeResponse> createEmployee(
@@ -63,6 +127,31 @@ public class EmployeeController {
                 .body(result.get());
     }
 
+    @Operation(
+        summary = "Update an employee",
+        description = "Provide all five employee fields. The employee ID cannot be changed. "
+            + "The body ID must match the path ID after trimming and conversion to uppercase.",
+        responses = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Employee updated",
+                content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = EmployeeResponse.class)
+                )
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Invalid employee data, mismatched IDs, or malformed JSON"
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "No employee found with this ID",
+                content = @Content
+            )
+        }
+    )
+
     @PutMapping("/{id}")
     public ResponseEntity<EmployeeResponse> updateEmployee(
             @PathVariable("id") String id,
@@ -72,6 +161,22 @@ public class EmployeeController {
             employeeService.updateEmployee(id, request)
         );
     }
+
+    @Operation(
+        summary = "Delete an employee by ID",
+        responses = {
+            @ApiResponse(
+                responseCode = "204",
+                description = "Employee deleted",
+                content = @Content
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "No employee found with this ID",
+                content = @Content
+            )
+        }
+    )
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEmployee(
