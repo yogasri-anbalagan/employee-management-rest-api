@@ -1,7 +1,13 @@
 package com.example.restservice.repository;
 
 import com.example.restservice.model.Employee;
-
+import java.util.ArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.function.IntPredicate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -16,6 +22,47 @@ class EmployeeRepositoryTest {
     @BeforeEach
     void setup() {
         repository = new InMemoryEmployeeRepository();
+    }
+
+    private int executeConcurrentOperations(
+            int threadCount, IntPredicate operation) throws Exception {
+
+        CountDownLatch ready = new CountDownLatch(threadCount);
+        CountDownLatch start = new CountDownLatch(1);
+
+        List<Future<Boolean>> results = new ArrayList<>();
+
+        try (ExecutorService executor =
+                Executors.newFixedThreadPool(threadCount)) {
+
+            for (int i = 0; i < threadCount; i++) {
+
+                int index = i;
+
+                results.add(executor.submit(() -> {
+                    ready.countDown();
+
+                    if (!start.await(10, TimeUnit.SECONDS)) {
+                        throw new IllegalStateException("Start timeout");
+                    }
+
+                    return operation.test(index);
+                }));
+            }
+
+            assertTrue(ready.await(5, TimeUnit.SECONDS));
+            start.countDown();
+
+            int successCount = 0;
+
+            for (Future<Boolean> result : results) {
+                if (result.get(5, TimeUnit.SECONDS)) {
+                    successCount++;
+                }
+            }
+
+            return successCount;
+        }
     }
 
     @Test
@@ -152,4 +199,61 @@ class EmployeeRepositoryTest {
             ids
         );
     }
+
+    @Test
+    void testConcurrentDuplicateInsertion() throws Exception {
+
+        int successCount = executeConcurrentOperations(10, index -> {
+
+            Employee employee = new Employee(
+                "E005", "David", "Wong",
+                "david@example.com", "Developer"
+            );
+
+            return repository.add(employee);
+        });
+
+        assertEquals(1, successCount);
+        assertEquals(5, repository.findAll().size());
+        assertTrue(repository.findById("E005").isPresent());
+    }
+
+    @Test
+    void testConcurrentUniqueInsertion() throws Exception {
+
+        int successCount = executeConcurrentOperations(10, index -> {
+
+            Employee employee = new Employee(
+                "E" + (100 + index),
+                "Employee" + index,
+                "Test",
+                "employee" + index + "@example.com",
+                "Developer"
+            );
+
+            return repository.add(employee);
+        });
+
+        assertEquals(10, successCount);
+        assertEquals(14, repository.findAll().size());
+
+        for (int i = 0; i < 10; i++) {
+            assertTrue(repository.findById("E" + (100 + i))
+                    .isPresent());
+        }
+    }
+
+    @Test
+    void testConcurrentDeletion() throws Exception {
+
+        int successCount = executeConcurrentOperations(
+            10, index -> repository.deleteById("E001")
+        );
+
+        assertEquals(1, successCount);
+        assertEquals(3, repository.findAll().size());
+        assertTrue(repository.findById("E001").isEmpty());
+    }
+
+    
 }
