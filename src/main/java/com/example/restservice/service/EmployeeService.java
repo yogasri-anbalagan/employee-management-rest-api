@@ -4,7 +4,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
-import com.example.restservice.EmployeeIdNormalizer;
+import com.example.restservice.util.EmployeeIdNormalizer;
 import com.example.restservice.dto.CreateEmployeeRequest;
 import com.example.restservice.dto.UpdateEmployeeRequest;
 import com.example.restservice.dto.EmployeeResponse;

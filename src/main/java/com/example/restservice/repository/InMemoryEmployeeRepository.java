@@ -8,7 +8,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 import com.example.restservice.model.Employee;
-import com.example.restservice.EmployeeIdNormalizer;
+import com.example.restservice.util.EmployeeIdNormalizer;
 
 @Repository
 public class InMemoryEmployeeRepository

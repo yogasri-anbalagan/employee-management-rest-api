@@ -1,6 +1,5 @@
-package com.example.restservice;
+package com.example.restservice.controller;
 
-import com.example.restservice.controller.EmployeeController;
 import com.example.restservice.service.EmployeeService;
 import com.example.restservice.mapper.EmployeeMapper;
 import com.example.restservice.repository.InMemoryEmployeeRepository;
