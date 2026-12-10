@@ -6,14 +6,14 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.stereotype.Repository;
-
+import org.springframework.context.annotation.Profile;
 import com.example.restservice.model.Employee;
 import com.example.restservice.util.EmployeeIdNormalizer;
 
 @Repository
-public class InMemoryEmployeeRepository
-        implements EmployeeRepository {
-
+@Profile("!postgres")
+public class InMemoryEmployeeRepository implements EmployeeRepository {
+    
     private final Map<String, Employee> employees =
         new LinkedHashMap<>();
 
