@@ -111,4 +111,329 @@ public class EmployeeControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.Employees.length()").value(4));
     }
+
+    @Test
+    void testGetEmployeeByIdFound() throws Exception {
+
+        mockMvc.perform(get("/employees/E001"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.employee_id").value("E001"))
+            .andExpect(jsonPath("$.first_name").value("Yoga"))
+            .andExpect(jsonPath("$.last_name").value("Sri"));
+    }
+
+    @Test
+    void testGetEmployeeByIdNotFound() throws Exception {
+
+        mockMvc.perform(get("/employees/E999"))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void testUpdateEmployeeSuccessfully() throws Exception {
+
+        String employeeJson = """
+            {
+                "employee_id": "E001",
+                "first_name": "Yoga",
+                "last_name": "Sri",
+                "email": "yoga@example.com",
+                "title": "Senior Software Engineer"
+            }
+            """;
+
+        mockMvc.perform(put("/employees/E001")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.employee_id").value("E001"))
+            .andExpect(jsonPath("$.title")
+                .value("Senior Software Engineer"));
+
+        mockMvc.perform(get("/employees/E001"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.title")
+                .value("Senior Software Engineer"));
+    }
+
+    @Test
+    void testUpdateEmployeeNotFound() throws Exception {
+
+        String employeeJson = """
+            {
+                "employee_id": "E999",
+                "first_name": "David",
+                "last_name": "Wong",
+                "email": "david@example.com",
+                "title": "Developer"
+            }
+            """;
+
+        mockMvc.perform(put("/employees/E999")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void testUpdateEmployeeIdMismatch() throws Exception {
+
+        String employeeJson = """
+            {
+                "employee_id": "E002",
+                "first_name": "Yoga",
+                "last_name": "Sri",
+                "email": "yoga@example.com",
+                "title": "Developer"
+            }
+            """;
+
+        mockMvc.perform(put("/employees/E001")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testUpdateEmployeeWithEmptyName() throws Exception {
+
+        String employeeJson = """
+            {
+                "employee_id": "E001",
+                "first_name": "",
+                "last_name": "Sri",
+                "email": "yoga@example.com",
+                "title": "Developer"
+            }
+            """;
+
+        mockMvc.perform(put("/employees/E001")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testDeleteEmployeeSuccessfully() throws Exception {
+
+        mockMvc.perform(delete("/employees/E001"))
+            .andExpect(status().isNoContent())
+            .andExpect(content().string(""));
+
+        mockMvc.perform(get("/employees/E001"))
+            .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/employees"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.Employees.length()").value(3));
+    }
+
+    @Test
+    void testDeleteEmployeeNotFound() throws Exception {
+
+        mockMvc.perform(delete("/employees/E999"))
+            .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/employees"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.Employees.length()").value(4));
+    }
+
+    @Test
+    void testDeleteEmployeeIdempotency() throws Exception {
+
+        // First deletion
+        mockMvc.perform(delete("/employees/E001"))
+            .andExpect(status().isNoContent());
+
+        // Second deletion
+        mockMvc.perform(delete("/employees/E001"))
+            .andExpect(status().isNotFound());
+
+        // Verify final state
+        mockMvc.perform(get("/employees"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.Employees.length()").value(3));
+
+        mockMvc.perform(get("/employees/E001"))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void testDuplicateEmployeeReturnsConflict() throws Exception {
+
+        String employeeJson = """
+            {
+                "employee_id": "E001",
+                "first_name": "David",
+                "last_name": "Wong",
+                "email": "david@example.com",
+                "title": "Developer"
+            }
+            """;
+
+        mockMvc.perform(post("/employees")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isConflict());
+
+        mockMvc.perform(get("/employees"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.Employees.length()").value(4));
+    }
+
+    @Test
+    void testMissingEmployeeId() throws Exception {
+
+        String employeeJson = """
+            {
+                "first_name": "David",
+                "last_name": "Wong",
+                "email": "david@example.com",
+                "title": "Developer"
+            }
+            """;
+
+        mockMvc.perform(post("/employees")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testBlankEmployeeId() throws Exception {
+
+        String employeeJson = """
+            {
+                "employee_id": "   ",
+                "first_name": "David",
+                "last_name": "Wong",
+                "email": "david@example.com",
+                "title": "Developer"
+            }
+            """;
+
+        mockMvc.perform(post("/employees")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testCreateEmployeeWithMissingFields() throws Exception {
+
+        String employeeJson = """
+            {
+                "employee_id": "E005"
+            }
+            """;
+
+        mockMvc.perform(post("/employees")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/employees"))
+            .andExpect(jsonPath("$.Employees.length()").value(4));
+    }
+
+    @Test
+    void testCreateEmployeeWithBlankName() throws Exception {
+
+        String employeeJson = """
+            {
+                "employee_id": "E005",
+                "first_name": "   ",
+                "last_name": "Wong",
+                "email": "david@example.com",
+                "title": "Developer"
+            }
+            """;
+
+        mockMvc.perform(post("/employees")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testGetEmployeeWithLowercaseId() throws Exception {
+
+        mockMvc.perform(get("/employees/e001"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.employee_id").value("E001"))
+            .andExpect(jsonPath("$.first_name").value("Yoga"));
+    }
+
+    @Test
+    void testDuplicateEmployeeWithSpaces() throws Exception {
+
+        String employeeJson = """
+            {
+                "employee_id": " e001 ",
+                "first_name": "David",
+                "last_name": "Wong",
+                "email": "david@example.com",
+                "title": "Developer"
+            }
+            """;
+
+        mockMvc.perform(post("/employees")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isConflict());
+
+        mockMvc.perform(get("/employees"))
+            .andExpect(jsonPath("$.Employees.length()").value(4));
+    }
+
+    @Test
+    void testCreateEmployeeWithNormalizedId() throws Exception {
+
+        String employeeJson = """
+            {
+                "employee_id": " e005 ",
+                "first_name": "David",
+                "last_name": "Wong",
+                "email": "david@example.com",
+                "title": "Developer"
+            }
+            """;
+
+        mockMvc.perform(post("/employees")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.employee_id").value("E005"));
+
+        mockMvc.perform(get("/employees/E005"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.employee_id").value("E005"));
+    }
+
+    @Test
+    void testInvalidUpdatePreservesOriginalData() throws Exception {
+
+        String employeeJson = """
+            {
+                "employee_id": "E001",
+                "first_name": "",
+                "last_name": "Wong",
+                "email": "modified@example.com",
+                "title": "CEO"
+            }
+            """;
+
+        mockMvc.perform(put("/employees/E001")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(employeeJson))
+            .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/employees/E001"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.first_name").value("Yoga"))
+            .andExpect(jsonPath("$.last_name").value("Sri"))
+            .andExpect(jsonPath("$.email").value("yoga@example.com"))
+            .andExpect(jsonPath("$.title").value("Software Engineer"));
+    }
 }
