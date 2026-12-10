@@ -31,33 +31,64 @@ public class EmployeeManager {
         );
     }
 
-    public Employees getAllEmployees() {
-        return employees;
+    public synchronized Employees getAllEmployees() {
+
+        Employees result = new Employees();
+
+        for (Employee employee : employees.getEmployees()) {
+            result.getEmployees().add(copyEmployee(employee));
+        }
+
+        return result;
     }
 
     public synchronized boolean addEmployee(Employee employee) {
 
-        if (getEmployeeById(employee.getEmployee_id()).isPresent()) {
+        String normalizedId = EmployeeIdNormalizer.normalize(
+            employee.getEmployee_id()
+        );
+
+        if (normalizedId == null || normalizedId.isBlank()) {
+            throw new IllegalArgumentException(
+                "Employee ID is required"
+            );
+        }
+
+        if (findEmployee(normalizedId).isPresent()) {
             return false;
         }
 
-        employees.getEmployees().add(employee);
+        employee.setEmployee_id(normalizedId);
+
+        employees.getEmployees().add(copyEmployee(employee));
 
         return true;
     }
 
-    public Optional<Employee> getEmployeeById(String id) {
-        return employees.getEmployees()
-                .stream()
-                .filter(employee ->
-                    id.equals(employee.getEmployee_id()))
-                .findFirst();
+    public synchronized Optional<Employee> getEmployeeById(
+            String id) {
+
+        String normalizedId = EmployeeIdNormalizer.normalize(id);
+
+        if (normalizedId == null || normalizedId.isBlank()) {
+            return Optional.empty();
+        }
+
+        return findEmployee(normalizedId)
+                .map(this::copyEmployee);
     }
 
-    public Optional<Employee> updateEmployee(
+    public synchronized Optional<Employee> updateEmployee(
             String id, Employee updatedEmployee) {
 
-        Optional<Employee> existingEmployee = getEmployeeById(id);
+        String normalizedId = EmployeeIdNormalizer.normalize(id);
+
+        if (normalizedId == null || normalizedId.isBlank()) {
+            return Optional.empty();
+        }
+
+        Optional<Employee> existingEmployee =
+            findEmployee(normalizedId);
 
         if (existingEmployee.isEmpty()) {
             return Optional.empty();
@@ -70,12 +101,39 @@ public class EmployeeManager {
         employee.setEmail(updatedEmployee.getEmail());
         employee.setTitle(updatedEmployee.getTitle());
 
-        return Optional.of(employee);
+        return Optional.of(copyEmployee(employee));
     }
 
-    public boolean deleteEmployee(String id) {
+    public synchronized boolean deleteEmployee(String id) {
+
+        String normalizedId = EmployeeIdNormalizer.normalize(id);
+
+        if (normalizedId == null || normalizedId.isBlank()) {
+            return false;
+        }
+
         return employees.getEmployees()
                 .removeIf(employee ->
-                    id.equals(employee.getEmployee_id()));
+                    normalizedId.equals(employee.getEmployee_id()));
+    }
+
+    private Optional<Employee> findEmployee(String normalizedId) {
+
+        return employees.getEmployees()
+                .stream()
+                .filter(employee ->
+                    normalizedId.equals(employee.getEmployee_id()))
+                .findFirst();
+    }
+
+    private Employee copyEmployee(Employee employee) {
+
+        return new Employee(
+            employee.getEmployee_id(),
+            employee.getFirst_name(),
+            employee.getLast_name(),
+            employee.getEmail(),
+            employee.getTitle()
+        );
     }
 }

@@ -28,9 +28,7 @@ public class EmployeeController {
     public ResponseEntity<Employee> addEmployee(
             @RequestBody Employee employee) {
 
-        if (employee.getEmployee_id() == null ||
-            employee.getEmployee_id().isBlank()) {
-
+        if (!isValidEmployee(employee)) {
             return ResponseEntity.badRequest().build();
         }
 
@@ -59,23 +57,21 @@ public class EmployeeController {
             @PathVariable("id") String id,
             @RequestBody Employee updatedEmployee) {
 
-        if (!id.equals(updatedEmployee.getEmployee_id())) {
+        if (!isValidEmployee(updatedEmployee)) {
             return ResponseEntity.badRequest().build();
         }
 
-        if (updatedEmployee.getFirst_name() == null ||
-            updatedEmployee.getFirst_name().isBlank() ||
-            updatedEmployee.getLast_name() == null ||
-            updatedEmployee.getLast_name().isBlank() ||
-            updatedEmployee.getEmail() == null ||
-            updatedEmployee.getEmail().isBlank() ||
-            updatedEmployee.getTitle() == null ||
-            updatedEmployee.getTitle().isBlank()) {
+        String pathId = EmployeeIdNormalizer.normalize(id);
 
+        String bodyId = EmployeeIdNormalizer.normalize(
+            updatedEmployee.getEmployee_id()
+        );
+
+        if (!pathId.equals(bodyId)) {
             return ResponseEntity.badRequest().build();
         }
 
-        return employeeManager.updateEmployee(id, updatedEmployee)
+        return employeeManager.updateEmployee(pathId, updatedEmployee)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -91,5 +87,17 @@ public class EmployeeController {
         }
 
         return ResponseEntity.notFound().build();
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+
+    private boolean isValidEmployee(Employee employee) {
+        return !isBlank(employee.getEmployee_id())
+            && !isBlank(employee.getFirst_name())
+            && !isBlank(employee.getLast_name())
+            && !isBlank(employee.getEmail())
+            && !isBlank(employee.getTitle());
     }
 }
