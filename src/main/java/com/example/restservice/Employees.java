@@ -2,6 +2,7 @@ package com.example.restservice;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.example.restservice.model.Employee;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class Employees {
