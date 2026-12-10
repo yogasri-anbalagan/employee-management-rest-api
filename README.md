@@ -18,14 +18,17 @@ business rules and automated tests.
 - Complete CRUD operations for employee management
 - Retrieve individual employees by ID
 - Duplicate employee ID prevention
-- Update request validation
+- Employee ID normalization
+- Centralized request validation
 - HTTP status code handling
 - JSON serialization and deserialization
 - Constructor-based dependency injection
-- In-memory employee storage
+- Synchronized in-memory employee management
+- Defensive copying for data integrity
 - Automated unit and controller testing
 - Positive and negative testing
 - PUT and DELETE idempotency testing
+- Concurrent employee insertion testing
 
 ## Technology Stack
 
@@ -72,6 +75,21 @@ flowchart TD
     C -->|Result| B
     B -->|HTTP Response| A
 ```
+
+## Business Rules
+
+- Employee IDs must be unique.
+- Employee IDs are normalized by removing surrounding
+  whitespace and converting characters to uppercase.
+- Employee IDs cannot be changed during updates.
+- All employee fields are required for creation and updates.
+- Duplicate employee IDs return HTTP 409 Conflict.
+- Missing employees return HTTP 404 Not Found.
+- Invalid requests return HTTP 400 Bad Request.
+- Defensive copying protects stored employee records
+  from unintended external modification.
+- Synchronized operations protect shared in-memory data
+  during concurrent requests within a single application instance.
 
 ## API Endpoints
 
@@ -185,10 +203,10 @@ to verify business logic and REST API behaviour.
 
 | Test Suite | Passed | Failed |
 |---|---:|---:|
-| EmployeeManagerTest | 13 | 0 |
-| EmployeeControllerTest | 16 | 0 |
+| EmployeeManagerTest | 19 | 0 |
+| EmployeeControllerTest | 22 | 0 |
 | RestServiceApplicationTests | 1 | 0 |
-| Total | 30 | 0 |
+| Total | 42 | 0 |
 
 ### Test Coverage Areas
 
