@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,6 +37,8 @@ public class EmployeeController {
 
     @Operation(
         summary = "List all employees",
+        description = "Omit both parameters to list all employees, or supply both. "
+        + "Pages start at 0. For example, page=1&size=2 returns the third and fourth employees.",
         responses = {
             @ApiResponse(
                 responseCode = "200",
@@ -44,16 +47,19 @@ public class EmployeeController {
                     mediaType = "application/json",
                     schema = @Schema(implementation = EmployeesResponse.class)
                 )
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Pagination requires both a non-negative integer page and a positive integer size."
             )
         }
     )
 
     @GetMapping
-    public ResponseEntity<EmployeesResponse> getAllEmployees() {
-
-        return ResponseEntity.ok(
-            employeeService.getAllEmployees()
-        );
+    public ResponseEntity<EmployeesResponse> getAllEmployees(
+            @RequestParam(name = "page", required = false) Integer page,
+            @RequestParam(name = "size", required = false) Integer size) {
+        return ResponseEntity.ok(employeeService.getAllEmployees(page, size));
     }
 
     @Operation(

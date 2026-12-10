@@ -93,6 +93,21 @@ DELETE requests modify records in the active storage profile.
 
 The OpenAPI JSON document is available at `/v3/api-docs`.
 
+### Paginate the employee list
+
+`GET /employees` returns the full list in insertion order. To request one page,
+supply both `page` and `size`. Page numbers start at `0`, and `size` must be
+a positive integer.
+
+```bash
+curl -i 'http://localhost:8080/employees?page=1&size=2'
+```
+
+With the four sample employees, this returns `E003` and `E004` in the
+`Employees` array. A page beyond the last record returns `200 OK` with
+`{"Employees":[]}`. Supplying only one parameter, a negative page, or a
+non-positive size returns `400 Bad Request`.
+
 ### Example workflow
 
 With the API running, use a second terminal to try the five endpoints. The example uses a separate employee ID so you can run it without editing the sample records.
@@ -200,7 +215,7 @@ GitHub Actions runs `./gradlew clean build` with Java 25 for pull requests targe
 
 ## Future Enhancements
 
-- Add pagination, filtering, and sorting to the employee list.
+- Add filtering and sorting to the employee list.
 - Add authentication and authorization for employee operations.
 - Package the Spring Boot application as a Docker image.
 

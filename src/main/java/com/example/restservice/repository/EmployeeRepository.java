@@ -9,6 +9,8 @@ public interface EmployeeRepository {
 
     List<Employee> findAll();
 
+    List<Employee> findPage(long offset, int size);
+
     Optional<Employee> findById(String id);
 
     boolean add(Employee employee);

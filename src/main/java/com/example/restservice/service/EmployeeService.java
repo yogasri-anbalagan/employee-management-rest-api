@@ -34,6 +34,21 @@ public class EmployeeService {
         );
     }
 
+    public EmployeesResponse getAllEmployees(Integer page, Integer size) {
+        if (page == null && size == null) {
+            return getAllEmployees();
+        }
+
+        if (page == null || size == null || page < 0 || size < 1) {
+            throw new IllegalArgumentException(
+                    "Provide both page and size. Page must be zero or greater and size must be positive."
+            );
+        }
+
+        long offset = (long) page * size;
+        return employeeMapper.toResponseList(employeeRepository.findPage(offset, size));
+    }
+
     public Optional<EmployeeResponse> getEmployeeById(String id) {
 
         String normalizedId = EmployeeIdNormalizer.normalize(id);
