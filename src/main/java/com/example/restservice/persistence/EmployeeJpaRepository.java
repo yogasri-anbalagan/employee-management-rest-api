@@ -34,6 +34,16 @@ public interface EmployeeJpaRepository
         """, nativeQuery = true)
     List<EmployeeEntity> findAllInInsertionOrder();
 
+    @Query(value = """
+        SELECT *
+        FROM public.employees
+        ORDER BY insertion_order
+        LIMIT :size OFFSET :offset
+        """, nativeQuery = true)
+    List<EmployeeEntity> findPageInInsertionOrder(
+            @Param("offset") long offset,
+            @Param("size") int size);
+
     @Transactional
     @Modifying
     @Query(value = """

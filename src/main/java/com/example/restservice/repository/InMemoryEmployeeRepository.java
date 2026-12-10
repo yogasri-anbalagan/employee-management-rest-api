@@ -50,6 +50,15 @@ public class InMemoryEmployeeRepository implements EmployeeRepository {
     }
 
     @Override
+    public synchronized List<Employee> findPage(long offset, int size) {
+        return employees.values().stream()
+                .skip(offset)
+                .limit(size)
+                .map(this::copyEmployee)
+                .toList();
+    }
+
+    @Override
     public synchronized Optional<Employee> findById(String id) {
 
         String normalizedId = EmployeeIdNormalizer.normalize(id);

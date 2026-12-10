@@ -28,6 +28,13 @@ public class PostgresEmployeeRepository implements EmployeeRepository {
     }
 
     @Override
+    public List<Employee> findPage(long offset, int size) {
+        return database.findPageInInsertionOrder(offset, size).stream()
+                .map(EmployeeEntity::toEmployee)
+                .toList();
+    }
+
+    @Override
     public Optional<Employee> findById(String id) {
         String key = EmployeeIdNormalizer.normalize(id);
         if (key == null || key.isEmpty()) {

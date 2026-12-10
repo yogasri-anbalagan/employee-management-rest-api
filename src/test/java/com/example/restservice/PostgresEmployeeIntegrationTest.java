@@ -57,4 +57,23 @@ class PostgresEmployeeIntegrationTest {
             }
             """.formatted(id, title);
     }
+
+    @Test
+    void paginationReturnsTheSecondPageAndAnEmptyPageBeyondTheEnd() throws Exception {
+        MockMvc api = MockMvcBuilders.webAppContextSetup(context).build();
+
+        api.perform(get("/employees")
+                .param("page", "1")
+                .param("size", "2"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.Employees.length()").value(2))
+            .andExpect(jsonPath("$.Employees[0].employee_id").value("E003"))
+            .andExpect(jsonPath("$.Employees[1].employee_id").value("E004"));
+
+        api.perform(get("/employees")
+                .param("page", "2147483647")
+                .param("size", "2"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.Employees.length()").value(0));
+    }
 }
