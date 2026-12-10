@@ -60,21 +60,19 @@ src/
 
 ## Architecture
 
-The application separates responsibilities across three main components.
+`EmployeeController` handles HTTP requests and delegates employee operations
+to `EmployeeService`. The service validates required fields, normalizes IDs
+and uses `EmployeeMapper` to convert between API DTOs and employee models.
 
-- Controller – Handles HTTP requests and responses.
-- Manager – Manages employee records and business operations.
-- Model – Represents employee data and collections.
+The service accesses storage through the `EmployeeRepository` interface.
+`InMemoryEmployeeRepository` stores records in a `LinkedHashMap` keyed by
+normalized employee ID. This supports direct lookup and preserves insertion
+order when listing employees. Repository operations are synchronized, and
+callers receive copies of stored records.
 
-```mermaid
-flowchart TD
-    A[Client Application] -->|HTTP Request| B[EmployeeController]
-    B -->|Business Operations| C[EmployeeManager]
-    C --> D[Employees Collection]
-    D --> E[Employee Objects]
-    C -->|Result| B
-    B -->|HTTP Response| A
-```
+The API continues to expose the same five CRUD endpoints. Employee fields
+use JSON names such as `employee_id` and `first_name`, and the list endpoint
+returns an object with an `Employees` array. Records reset on restart.
 
 ## Business Rules
 
