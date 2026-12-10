@@ -1,5 +1,8 @@
-package com.example.restservice;
+package com.example.restservice.controller;
 
+import com.example.restservice.service.EmployeeService;
+import com.example.restservice.mapper.EmployeeMapper;
+import com.example.restservice.repository.InMemoryEmployeeRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -16,14 +19,20 @@ public class EmployeeControllerTest {
     @BeforeEach
     void setup() {
 
-        EmployeeManager employeeManager = new EmployeeManager();
+        InMemoryEmployeeRepository repository =
+            new InMemoryEmployeeRepository();
 
-        EmployeeController employeeController =
-            new EmployeeController(employeeManager);
+        EmployeeMapper mapper = new EmployeeMapper();
+
+        EmployeeService service =
+            new EmployeeService(repository, mapper);
+
+        EmployeeController controller =
+            new EmployeeController(service);
 
         mockMvc = MockMvcBuilders
-            .standaloneSetup(employeeController)
-            .build();
+                .standaloneSetup(controller)
+                .build();
     }
 
     @Test

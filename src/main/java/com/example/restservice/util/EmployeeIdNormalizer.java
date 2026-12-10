@@ -1,4 +1,4 @@
-package com.example.restservice;
+package com.example.restservice.util;
 
 import java.util.Locale;
 
