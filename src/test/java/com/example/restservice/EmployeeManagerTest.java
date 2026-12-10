@@ -2,6 +2,13 @@ package com.example.restservice;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.ArrayList;
+import java.util.List;
 
 public class EmployeeManagerTest {
 
@@ -225,5 +232,132 @@ public class EmployeeManagerTest {
         assertEquals("Yoga", originalEmployee.getFirst_name());
         assertEquals("Sri", originalEmployee.getLast_name());
         assertEquals("yoga@example.com", originalEmployee.getEmail());
+    }
+
+    @Test
+    void testEmployeeIdNormalization() {
+
+        Employee employee = new Employee(
+            " e005 ", "David", "Wong",
+            "david@example.com", "Developer"
+        );
+
+        employeeManager.addEmployee(employee);
+
+        Employee result = employeeManager
+            .getEmployeeById("E005")
+            .orElseThrow();
+
+        assertEquals("E005", result.getEmployee_id());
+    }
+
+    @Test
+    void testDuplicateEmployeeIdWithDifferentCase() {
+
+        Employee employee = new Employee(
+            "e001", "David", "Wong",
+            "david@example.com", "Developer"
+        );
+
+        boolean result = employeeManager.addEmployee(employee);
+
+        assertFalse(result);
+
+        assertEquals(4, employeeManager.getAllEmployees()
+            .getEmployees().size());
+    }
+
+    @Test
+    void testEmployeeCollectionDefensiveCopy() {
+
+        Employees retrievedEmployees =
+            employeeManager.getAllEmployees();
+
+        retrievedEmployees.getEmployees().clear();
+
+        assertEquals(4, employeeManager.getAllEmployees()
+            .getEmployees().size());
+    }
+
+    @Test
+    void testEmployeeObjectDefensiveCopy() {
+
+        Employee employee = employeeManager
+            .getEmployeeById("E001")
+            .orElseThrow();
+
+        employee.setTitle("CEO");
+
+        Employee originalEmployee = employeeManager
+            .getEmployeeById("E001")
+            .orElseThrow();
+
+        assertEquals("Software Engineer",
+            originalEmployee.getTitle());
+    }
+
+    @Test
+    void testEmployeeDefensiveCopyAfterInsertion() {
+
+        Employee employee = new Employee(
+            "E005", "David", "Wong",
+            "david@example.com", "Developer"
+        );
+
+        employeeManager.addEmployee(employee);
+
+        employee.setFirst_name("Modified");
+
+        Employee storedEmployee = employeeManager
+            .getEmployeeById("E005")
+            .orElseThrow();
+
+        assertEquals("David", storedEmployee.getFirst_name());
+    }
+
+    @Test
+    void testConcurrentDuplicateEmployeeInsertion()
+            throws Exception {
+
+        int threadCount = 10;
+
+        CountDownLatch startSignal = new CountDownLatch(1);
+
+        List<Future<Boolean>> results = new ArrayList<>();
+
+        try (ExecutorService executor =
+                Executors.newFixedThreadPool(threadCount)) {
+
+            for (int i = 0; i < threadCount; i++) {
+
+                results.add(executor.submit(() -> {
+
+                    startSignal.await();
+
+                    Employee employee = new Employee(
+                        "E005", "David", "Wong",
+                        "david@example.com", "Developer"
+                    );
+
+                    return employeeManager.addEmployee(employee);
+                }));
+            }
+
+            startSignal.countDown();
+
+            int successCount = 0;
+
+            for (Future<Boolean> result : results) {
+
+                if (result.get(5, TimeUnit.SECONDS)) {
+                    successCount++;
+                }
+            }
+
+            assertEquals(1, successCount);
+
+            assertEquals(5, employeeManager.getAllEmployees()
+                .getEmployees().size());
+        }
     }
 }
