@@ -255,5 +255,64 @@ class EmployeeRepositoryTest {
         assertTrue(repository.findById("E001").isEmpty());
     }
 
-    
+    @Test
+    void testUpdateEmployeeIdempotency() {
+
+        Employee employee = new Employee(
+            "E001", "Yoga", "Sri",
+            "yoga@example.com", "Senior Software Engineer"
+        );
+
+        assertTrue(repository.update("E001", employee).isPresent());
+        assertTrue(repository.update("E001", employee).isPresent());
+
+        Employee result = repository.findById("E001")
+                .orElseThrow();
+
+        assertEquals("Senior Software Engineer", result.getTitle());
+        assertEquals(4, repository.findAll().size());
+    }    
+
+    @Test
+    void testDefensiveCopyAfterInsertion() {
+
+        Employee employee = new Employee(
+            "E005", "David", "Wong",
+            "david@example.com", "Developer"
+        );
+
+        assertTrue(repository.add(employee));
+
+        employee.setFirst_name("Modified");
+
+        Employee storedEmployee = repository.findById("E005")
+                .orElseThrow();
+
+        assertEquals("David", storedEmployee.getFirst_name());
+    }
+
+    @Test
+    void testEmployeeCollectionProtection() {
+
+        List<Employee> employees = repository.findAll();
+
+        assertThrows(
+            UnsupportedOperationException.class,
+            employees::clear
+        );
+
+        assertEquals(4, repository.findAll().size());
+    }
+
+    @Test
+    void testDeletePreservesOtherEmployees() {
+
+        assertTrue(repository.deleteById("E001"));
+
+        assertTrue(repository.findById("E002").isPresent());
+        assertTrue(repository.findById("E003").isPresent());
+        assertTrue(repository.findById("E004").isPresent());
+
+        assertEquals(3, repository.findAll().size());
+    }
 }
